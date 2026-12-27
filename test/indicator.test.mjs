@@ -19,6 +19,7 @@ test("Wilder seed, recursive averages and four-stage Laguerre smoothing", () => 
   near(series[1].rsi, second);
   near(series[1].filtered, seed + (second - seed) / 32);
   near(series[2].rsi, third);
+  near(series[2].filtered, 31175 / 462);
   // With zero feedback the stages simply delay the RSI samples.
   near(laguerreRsi(prices, 2, 0)[2].filtered, (third + 2 * second + 3 * seed) / 6);
 });

@@ -111,3 +111,14 @@ test("respect finality flags even when the clock says a candle closed", async (t
   assert.deepEqual(nock.pendingMocks(), []);
   for (const row of report.results) assert.match(row.error, /missing.*11:55/);
 });
+
+test("one rejected request preserves the other venue's confirmed reading", async (t) => {
+  t.mock.method(Date, "now", () => cutoff + 1);
+  nock("https://api.binance.com").get("/api/v3/klines").query(true).reply(503);
+  mockCoinbase();
+  const { results } = await compare({ venues: ["binance", "coinbase"] });
+  assert.deepEqual(nock.pendingMocks(), []);
+  assert.equal(results[0].ok, false);
+  assert.equal(results[1].ok, true);
+  assert.equal(results[1].close, prices.at(-1));
+});
